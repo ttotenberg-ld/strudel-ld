@@ -131,12 +131,14 @@ export function pitchwheel({
  * ._pitchwheel()
  */
 Pattern.prototype.pitchwheel = function (options = {}) {
-  let { ctx = getDrawContext(), id = 1 } = options;
-  return this.tag(id).onPaint((_, time, haps) =>
+  let { ctx, id = 1 } = options;
+  return this.tag(id).onPaint((painterCtx, time, haps) =>
     pitchwheel({
       ...options,
       time,
-      ctx,
+      // Use ctx from options if provided, otherwise use the painter's ctx (inline canvas),
+      // falling back to fullscreen overlay if neither is available
+      ctx: ctx || painterCtx || getDrawContext(),
       haps: haps.filter((hap) => hap.isActive(time)),
       id,
     }),
