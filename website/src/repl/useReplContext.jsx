@@ -36,6 +36,7 @@ import { getRandomTune, initCode, loadModules, shareCode } from './util.mjs';
 import './Repl.css';
 import { setInterval, clearInterval } from 'worker-timers';
 import { getMetadata } from '../metadata_parser';
+import { initLaunchDarkly, flag } from './launchdarkly.mjs';
 
 const { latestCode, maxPolyphony, audioDeviceName, multiChannelOrbits } = settingsMap.get();
 let modulesLoading, presets, drawContext, clearCanvas, audioReady;
@@ -85,6 +86,8 @@ export function useReplContext() {
       drawContext,
       prebake: async () =>
         Promise.all([modulesLoading, presets]).then(() => {
+          initLaunchDarkly('609ead905193530d7c28647b');
+          globalThis.flag = flag;
           if (prebakeScript?.length) {
             return evaluate(prebakeScript ?? '');
           }
