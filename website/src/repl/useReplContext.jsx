@@ -86,7 +86,12 @@ export function useReplContext() {
       drawContext,
       prebake: async () => {
         await Promise.all([modulesLoading, presets]);
-        await initLaunchDarkly('609ead905193530d7c28647b');
+        const ldClientId = import.meta.env.PUBLIC_LAUNCHDARKLY_CLIENT_ID;
+        if (ldClientId) {
+          await initLaunchDarkly(ldClientId);
+        } else {
+          console.warn('[LaunchDarkly] PUBLIC_LAUNCHDARKLY_CLIENT_ID not set in environment variables');
+        }
         globalThis.flag = flag;
         if (prebakeScript?.length) {
           return evaluate(prebakeScript ?? '');
@@ -155,7 +160,7 @@ $: n("<0 2 0 3 4 0 9 8>")
 
 $: n("<0 2 0 3 4>*16")
   .scale(flag('scale', '<g:minor>'))
-  .sound("supersaw")
+  .leadSound('leadSynthSettings', { sound: 'supersaw' })
   .toggle('lead-enabled', true)
   ._punchcard()
 

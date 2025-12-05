@@ -1,9 +1,31 @@
-# strudel
+# strudel-ld
 
-Live coding patterns on the web
-https://strudel.cc/
+A fork of [Strudel](https://strudel.cc/) with **LaunchDarkly integration** for dynamic, real-time control of live coding patterns.
 
-- Try it here: <https://strudel.cc>
+## LaunchDarkly Integration
+
+This fork adds feature flag support to Strudel, enabling you to dynamically control musical parameters like tempo, effects, filters, and toggle entire voices on/off—all without restarting your loops.
+
+**📖 See the full integration guide:** [LAUNCHDARKLY_INTEGRATION_GUIDE.md](./LAUNCHDARKLY_INTEGRATION_GUIDE.md)
+
+### Quick Example
+
+```javascript
+// Control melody speed with a flag (supports polyphonic layering)
+$: n("<0 2 0 3 4 0 9 8>")
+  .polySpeed('melodySpeed', 16)
+  .scale(flag('scale', '<g:minor>'))
+  .toggle('melody-enabled', true)
+  ._punchcard()
+```
+
+---
+
+## About Strudel
+
+Live coding patterns on the web — https://strudel.cc/
+
+- Try the original: <https://strudel.cc>
 - Docs: <https://strudel.cc/learn>
 - Technical Blog Post: <https://loophole-letters.vercel.app/strudel>
 - 1 Year of Strudel Blog Post: <https://loophole-letters.vercel.app/strudel1year>

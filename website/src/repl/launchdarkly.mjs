@@ -1,21 +1,13 @@
 
 import * as LDClient from 'launchdarkly-js-client-sdk';
-import { Pattern, signal, stack, pure } from '@strudel/core';
+import { Pattern, stack, pure } from '@strudel/core';
 import { mini } from '@strudel/mini';
 
 let ldClient;
 const flags = {};
 
-// Track last values for logging changes
-let lastDrumKit = null;
-let lastBassSound = null;
-let lastLeadSound = null;
-
 export const initLaunchDarkly = async (clientId) => {
-  console.log('[LaunchDarkly] initLaunchDarkly called with clientId:', clientId);
-  
   if (ldClient) {
-    console.log('[LaunchDarkly] Client already exists, skipping init. Current flags:', flags);
     return;
   }
 
@@ -23,30 +15,23 @@ export const initLaunchDarkly = async (clientId) => {
     key: 'strudel-user-' + Math.floor(Math.random() * 10000),
     anonymous: true,
   };
-  console.log('[LaunchDarkly] Initializing with user:', user);
 
   ldClient = LDClient.initialize(clientId, user);
 
   return new Promise((resolve, reject) => {
     ldClient.on('ready', () => {
-      const allFlags = ldClient.allFlags();
-      console.log('[LaunchDarkly] Client ready! All flags received:', allFlags);
-      console.log('[LaunchDarkly] Flag keys:', Object.keys(allFlags));
-      Object.assign(flags, allFlags);
-      console.log('[LaunchDarkly] Flags object after assign:', flags);
+      Object.assign(flags, ldClient.allFlags());
       resolve();
     });
 
     ldClient.on('change', (settings) => {
-      console.log('[LaunchDarkly] Flags changed:', settings);
       Object.keys(settings).forEach((key) => {
         flags[key] = settings[key].current;
       });
-      console.log('[LaunchDarkly] Updated flags object:', flags);
     });
     
     ldClient.on('failed', (err) => {
-      console.error('[LaunchDarkly] Client failed to initialize:', err);
+      console.error('[LaunchDarkly] Failed to initialize:', err);
       reject(err);
     });
   });
@@ -60,13 +45,6 @@ const hasMiniNotation = (value) => {
 };
 
 export const flag = (key, defaultValue) => {
-    console.log('[LaunchDarkly] flag() called with:', { key, defaultValue, keyType: typeof key, keyIsString: typeof key === 'string' });
-    
-    // If key is not a string, it might be a state object from Strudel - extract the actual key
-    if (typeof key !== 'string') {
-      console.log('[LaunchDarkly] key is not a string! Full key object:', JSON.stringify(key, null, 2));
-    }
-    
     // Cache for parsed mini-notation patterns - allows dynamic updates
     let cachedValue = null;
     let cachedPattern = null;
@@ -80,13 +58,11 @@ export const flag = (key, defaultValue) => {
       if (hasMiniNotation(value)) {
         // Re-parse only if the value changed (for efficiency)
         if (value !== cachedValue) {
-          console.log(`[LaunchDarkly] flag '${key}' mini-notation ${cachedValue ? 'changed' : 'detected'}, parsing: ${value}`);
           try {
             cachedPattern = mini(value);
             cachedValue = value;
           } catch (e) {
             console.error(`[LaunchDarkly] Failed to parse mini-notation for flag '${key}':`, e);
-            // Return a pure pattern with the raw value as fallback
             return pure(value).query(state);
           }
         }
@@ -162,8 +138,7 @@ Pattern.prototype.polySpeed = function(flagKey, defaultValue = 1) {
  */
 Pattern.prototype.drumKit = function(flagKey, defaultValue = { bank: 'RolandTR808', gain: 1 }) {
   return this.withHap((hap) => {
-    const rawFlagValue = flags[flagKey];
-    const flagValue = rawFlagValue ?? defaultValue;
+    const flagValue = flags[flagKey] ?? defaultValue;
     
     // If flagValue is a string, try to parse it as JSON
     let parsedValue = flagValue;
@@ -177,15 +152,6 @@ Pattern.prototype.drumKit = function(flagKey, defaultValue = { bank: 'RolandTR80
     
     const { bank = 'RolandTR808', gain = 1, ...effects } = parsedValue;
     
-    // Log when drum kit changes
-    if (lastDrumKit !== bank) {
-      console.log('[LaunchDarkly] Drum kit changed:', lastDrumKit, '->', bank);
-      console.log('[LaunchDarkly] drumKit effects:', effects);
-      lastDrumKit = bank;
-    }
-    
-    // Audio effects (delay, room, gain, etc.) go in hap.value, not context
-    // Use withValue to merge the flag effects into the hap's value
     return hap.withValue((v) => ({
       ...v,
       ...effects,
@@ -213,25 +179,33 @@ Pattern.prototype.drumKit = function(flagKey, defaultValue = { bank: 'RolandTR80
 Pattern.prototype.bassSound = function(flagKey, defaultValue = { sound: 'gm_synth_bass_2', lpf: 1800, gain: 1 }) {
   return this.withHap((hap) => {
     const flagValue = flags[flagKey] ?? defaultValue;
-    const { sound = 'gm_synth_bass_2', lpf, gain = 1 } = flagValue;
     
-    // Log when bass sound changes
-    if (lastBassSound !== sound) {
-      console.log('[LaunchDarkly] Bass sound changed:', lastBassSound, '->', sound);
-      lastBassSound = sound;
+    // If flagValue is a string, try to parse it as JSON
+    let parsedValue = flagValue;
+    if (typeof flagValue === 'string') {
+      try {
+        parsedValue = JSON.parse(flagValue);
+      } catch (e) {
+        // Keep as-is if not valid JSON
+      }
     }
     
-    const newContext = {
-      ...hap.context,
-      s: sound,
-      gain: (hap.context.gain ?? 1) * gain,
-    };
+    const { sound = 'gm_synth_bass_2', lpf, gain = 1, ...otherEffects } = parsedValue;
     
-    if (lpf !== undefined) {
-      newContext.lpf = lpf;
-    }
-    
-    return hap.setContext(newContext);
+    return hap.withValue((v) => {
+      const newValue = {
+        ...v,
+        ...otherEffects,
+        s: sound,
+        gain: (v.gain ?? 1) * gain,
+      };
+      
+      if (lpf !== undefined) {
+        newValue.lpf = lpf;
+      }
+      
+      return newValue;
+    });
   });
 };
 
@@ -254,33 +228,38 @@ Pattern.prototype.bassSound = function(flagKey, defaultValue = { sound: 'gm_synt
 Pattern.prototype.leadSound = function(flagKey, defaultValue = { sound: 'sawtooth', lpf: 300, lpq: 0, gain: 1 }) {
   return this.withHap((hap) => {
     const flagValue = flags[flagKey] ?? defaultValue;
-    const { sound = 'sawtooth', lpf, lpq, gain = 1 } = flagValue;
     
-    // Log when lead sound changes
-    if (lastLeadSound !== sound) {
-      console.log('[LaunchDarkly] Lead sound changed:', lastLeadSound, '->', sound);
-      lastLeadSound = sound;
+    // If flagValue is a string, try to parse it as JSON
+    let parsedValue = flagValue;
+    if (typeof flagValue === 'string') {
+      try {
+        parsedValue = JSON.parse(flagValue);
+      } catch (e) {
+        // Keep as-is if not valid JSON
+      }
     }
     
-    const newContext = {
-      ...hap.context,
-      s: sound,
-      gain: (hap.context.gain ?? 1) * gain,
-    };
+    const { sound = 'sawtooth', lpf, lpq, gain = 1, ...otherEffects } = parsedValue;
     
-    if (lpf !== undefined) {
-      newContext.lpf = lpf;
-    }
-    if (lpq !== undefined) {
-      newContext.lpq = lpq;
-    }
-    
-    return hap.setContext(newContext);
+    return hap.withValue((v) => {
+      const newValue = {
+        ...v,
+        ...otherEffects,
+        s: sound,
+        gain: (v.gain ?? 1) * gain,
+      };
+      
+      if (lpf !== undefined) {
+        newValue.lpf = lpf;
+      }
+      if (lpq !== undefined) {
+        newValue.lpq = lpq;
+      }
+      
+      return newValue;
+    });
   });
 };
-
-// Track last toggle states for logging
-const lastToggleStates = {};
 
 /**
  * Conditionally enables or disables a pattern based on a LaunchDarkly flag.
@@ -308,13 +287,6 @@ Pattern.prototype.toggle = function(flagKey, defaultValue = true) {
   const self = this;
   return new Pattern((state) => {
     const enabled = flags[flagKey] ?? defaultValue;
-    
-    // Log when toggle state changes
-    if (lastToggleStates[flagKey] !== enabled) {
-      console.log(`[LaunchDarkly] Toggle '${flagKey}' changed:`, lastToggleStates[flagKey], '->', enabled);
-      lastToggleStates[flagKey] = enabled;
-    }
-    
     if (enabled) {
       return self.query(state);
     }

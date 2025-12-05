@@ -135,6 +135,7 @@ export default defineConfig({
   site,
   base,
   vite: {
+    envDir: '../', // Load .env from the project root
     plugins: [bundleAudioWorkletPlugin()],
     ssr: {
       // Example: Force a broken package to skip SSR processing, if needed

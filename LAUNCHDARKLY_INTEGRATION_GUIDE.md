@@ -1,10 +1,10 @@
 # LaunchDarkly Integration Guide for Strudel
 
-This document outlines how to use the `flag()` function from `launchdarkly.mjs` to dynamically control various aspects of your Strudel loops.
+This document outlines how to use the LaunchDarkly integration from `launchdarkly.mjs` to dynamically control various aspects of your Strudel loops.
 
 ## The `flag()` Function
 
-The `flag()` function returns a **signal** that reactively reads LaunchDarkly flag values. This makes it compatible with any Strudel method that accepts a pattern or signal.
+The `flag()` function returns a **Pattern** that reactively reads LaunchDarkly flag values. This makes it compatible with any Strudel method that accepts a pattern.
 
 ```javascript
 flag(key, defaultValue)
@@ -13,20 +13,49 @@ flag(key, defaultValue)
 - `key` - The LaunchDarkly flag key
 - `defaultValue` - Fallback value if the flag is not set
 
-Since `flag()` returns a signal, it integrates seamlessly with Strudel's existing methods.
+Since `flag()` returns a Pattern, it integrates seamlessly with Strudel's existing methods.
+
+### Mini-Notation Support
+
+The `flag()` function automatically detects and parses mini-notation in string flag values. If your flag contains characters like `<>`, `[]`, `*`, `!`, `@`, or `,`, it will be parsed as a mini-notation pattern.
+
+```javascript
+// Flag 'scale' can contain mini-notation like "<g:minor eb:major bb:major>"
+// This will be automatically parsed and cycle through the scales
+$: n("<0 2 4>")
+  .scale(flag('scale', '<g:minor>'))
+```
 
 ---
 
 ## Current Loop Reference
 
+This is the default code that loads in the Strudel REPL with LaunchDarkly integration:
+
 ```javascript
-$: n("<0 2 0 4 9 7>*[16,4]").scale("<g:minor eb:major bb:major d:major>")._punchcard()
-$: n("<0@2 4@2>*8").scale("<g:minor eb:major bb:major d:major>").trans(-12)._punchcard()
+setcpm(100/4)
+
+$: n("<0 2 0 3 4 0 9 8>")
+  .polySpeed('melodySpeed', 16)
+  .scale(flag('scale', '<g:minor>'))
+  .toggle('melody-enabled', true)
+  ._punchcard()
+
+$: n("<0 2 0 3 4>*16")
+  .scale(flag('scale', '<g:minor>'))
+  .leadSound('leadSynthSettings', { sound: 'supersaw' })
+  .toggle('lead-enabled', true)
+  ._punchcard()
+
+$: n("<0@2 4@2>*8")
+  .scale(flag('scale', '<g:minor>'))
+  .trans(-12)
+  .toggle('bass-enabled', true)
+  ._punchcard()
 
 $: s("bd!4, [- sd - sd], [hh*8]")
-  .bank("RolandTR909")
-  .delay(.2)
-  .room(.3)
+  .drumKit('drum-kit-settings', { bank: 'RolandTR808' })
+  .toggle('drums-enabled', true)
   ._scope()
 ```
 
@@ -38,7 +67,7 @@ $: s("bd!4, [- sd - sd], [hh*8]")
 Switch the melody speed between values like `16`, `8`, `4`, etc. via a LaunchDarkly flag.
 
 ### Flag: `melodySpeed`
-**Type:** JSON Array
+**Type:** JSON Array or Number
 
 **Example Values:**
 - `16` - 16 notes per cycle (single speed)
@@ -125,23 +154,44 @@ $: s("bd!4, [- sd - sd], [hh*8]")
 
 ---
 
-## 3. Drum Bank Control
+## 3. Drum Kit Control
 
 ### Goal
-Dynamically switch between different drum machine banks (e.g., TR-808, TR-909, LinnDrum).
+Dynamically switch between different drum machine banks and apply combined settings.
 
-### Flag: `drum-bank`
-**Type:** String
+### Flag: `drum-kit-settings`
+**Type:** JSON Object
 
-**Example Values:**
-- `"RolandTR808"` - Classic 808 sounds
-- `"RolandTR909"` - Classic 909 sounds
-- `"RolandCompurhythm1000"` - CR-1000 sounds
-- `"LinnDrum"` - LinnDrum sounds
+**Example Value:**
+```json
+{
+  "bank": "RolandTR808",
+  "gain": 1.2,
+  "delay": 0.2,
+  "room": 0.3
+}
+```
+
+### Supported Properties
+| Property | Type | Purpose |
+|----------|------|---------|
+| `bank` | String | Drum machine bank (e.g., 'RolandTR808', 'RolandTR909', 'LinnDrum') |
+| `gain` | Number | Volume multiplier (default: 1) |
+| `delay` | Number | Delay amount (0-1) |
+| `room` | Number | Reverb amount (0-1) |
+| ...any other | Various | Any Strudel audio effect property |
 
 ### Usage
 
-Use `flag()` directly with Strudel's `.bank()` method:
+```javascript
+$: s("bd!4, [- sd - sd], [hh*8]")
+  .drumKit('drum-kit-settings', { bank: 'RolandTR808', gain: 1 })
+  ._scope()
+```
+
+### Alternative: Using `flag()` with `.bank()`
+
+For simpler control of just the drum bank:
 
 ```javascript
 $: s("bd!4, [- sd - sd], [hh*8]")
@@ -151,22 +201,100 @@ $: s("bd!4, [- sd - sd], [hh*8]")
   ._scope()
 ```
 
-### Alternative: Using `.drumKit()` for Combined Settings
+---
 
-If you want to control both the bank and gain together, use the `.drumKit()` method with a JSON flag:
+## 4. Bass Sound Control
+
+### Goal
+Dynamically control bass synth settings including sound source, filter, and gain.
+
+### Flag: `bass-sound-settings`
+**Type:** JSON Object
+
+**Example Value:**
+```json
+{
+  "sound": "gm_synth_bass_2",
+  "lpf": 1800,
+  "gain": 1.2
+}
+```
+
+### Supported Properties
+| Property | Type | Purpose |
+|----------|------|---------|
+| `sound` | String | Sound/synth name (e.g., 'gm_synth_bass_2', 'sawtooth') |
+| `lpf` | Number | Low-pass filter cutoff frequency (Hz) |
+| `gain` | Number | Volume multiplier (default: 1) |
+| ...any other | Various | Any Strudel audio effect property |
+
+### Usage
 
 ```javascript
-// Flag 'drum-kit-settings' should be a JSON object like: { "bank": "RolandTR808", "gain": 1.2 }
-$: s("bd!4, [- sd - sd], [hh*8]")
-  .drumKit('drum-kit-settings', { bank: 'RolandTR909', gain: 1 })
-  .delay(flag('drum-delay', 0.2))
-  .room(flag('drum-room', 0.3))
-  ._scope()
+$: note("e2 f2 g2 a2")
+  .bassSound('bass-sound-settings', { sound: 'gm_synth_bass_2', lpf: 1800, gain: 1 })
+  ._punchcard()
 ```
+
+### How It Works
+
+The `.bassSound()` method:
+1. Reads the flag value dynamically on each trigger
+2. Parses JSON if the flag value is a string
+3. Applies the `sound` property as the `s` (sound source)
+4. Multiplies gain values (preserving existing gain)
+5. Applies any additional effect properties
 
 ---
 
-## 4. Bass and Melody Transpose
+## 5. Lead Synth Control
+
+### Goal
+Dynamically control lead synthesizer settings including sound source, filter, resonance, and gain.
+
+### Flag: `leadSynthSettings`
+**Type:** JSON Object
+
+**Example Value:**
+```json
+{
+  "sound": "sawtooth",
+  "lpf": 2000,
+  "lpq": 5,
+  "gain": 0.8
+}
+```
+
+### Supported Properties
+| Property | Type | Purpose |
+|----------|------|---------|
+| `sound` | String | Sound/synth name (e.g., 'sawtooth', 'supersaw', 'gm_lead_2_sawtooth') |
+| `lpf` | Number | Low-pass filter cutoff frequency (Hz) |
+| `lpq` | Number | Filter resonance/Q |
+| `gain` | Number | Volume multiplier (default: 1) |
+| ...any other | Various | Any Strudel audio effect property |
+
+### Usage
+
+```javascript
+$: note("c4 e4 g4 b4")
+  .leadSound('leadSynthSettings', { sound: 'sawtooth', lpf: 300, lpq: 0, gain: 1 })
+  ._punchcard()
+```
+
+### How It Works
+
+The `.leadSound()` method:
+1. Reads the flag value dynamically on each trigger
+2. Parses JSON if the flag value is a string
+3. Applies the `sound` property as the `s` (sound source)
+4. Applies `lpf` and `lpq` filter settings if provided
+5. Multiplies gain values (preserving existing gain)
+6. Applies any additional effect properties
+
+---
+
+## 6. Bass and Melody Transpose
 
 ### Goal
 Dynamically transpose bass or melody lines.
@@ -185,7 +313,7 @@ $: n("<0@2 4@2>*8")
 
 ---
 
-## 5. Filter Control
+## 7. Filter Control
 
 ### Goal
 Dynamically control low-pass and high-pass filters.
@@ -210,7 +338,7 @@ $: n("<0 2 0 4 9 7>")
 
 ---
 
-## 6. Voice Toggle Control
+## 8. Voice Toggle Control
 
 ### Goal
 Dynamically enable or disable entire voices (drums, melody, bass, etc.) using boolean flags.
@@ -265,65 +393,74 @@ Create boolean flags in LaunchDarkly:
 
 ---
 
-## 7. Complete Example: Full Loop with Flags
+## 9. Complete Example: Full Loop with Flags
 
-Here's how your loop looks using `flag()`, `polySpeed()`, and `toggle()` throughout:
+Here's how your loop looks using all the LaunchDarkly features:
 
 ```javascript
+setcpm(100/4)
+
 // Melody with polyphonic speed control, filter, and toggle
-// Flag value is an array like [16, 4] for polyphonic timing
-$: n("<0 2 0 4 9 7>")
-  .polySpeed('melodySpeed', [16, 4])
-  .scale(flag('scale', '<g:minor eb:major bb:major d:major>'))
+$: n("<0 2 0 3 4 0 9 8>")
+  .polySpeed('melodySpeed', 16)
+  .scale(flag('scale', '<g:minor>'))
   .lpf(flag('melodyLpf', 4000))
   .gain(flag('melodyGain', 1))
   .toggle('melody-enabled', true)
   ._punchcard()
 
-// Lead synth with toggle
+// Lead synth with sound settings and toggle
 $: n("<0 2 0 3 4>*16")
   .scale(flag('scale', '<g:minor>'))
-  .sound("supersaw")
+  .leadSound('leadSynthSettings', { sound: 'supersaw' })
   .toggle('lead-enabled', true)
   ._punchcard()
 
 // Bass with dynamic transpose and toggle
 $: n("<0@2 4@2>*8")
-  .scale(flag('scale', '<g:minor eb:major bb:major d:major>'))
+  .scale(flag('scale', '<g:minor>'))
   .trans(flag('bass-transpose', -12))
-  .gain(flag('bass-gain', 1))
+  .bassSound('bass-sound-settings', { sound: 'gm_synth_bass_2', lpf: 1800 })
   .toggle('bass-enabled', true)
   ._punchcard()
 
-// Drums with dynamic effects and toggle
+// Drums with kit settings and toggle
 $: s("bd!4, [- sd - sd], [hh*8]")
-  .drumKit('drum-kit-settings', { bank: 'RolandTR909' })
+  .drumKit('drum-kit-settings', { bank: 'RolandTR808' })
   .delay(flag('drum-delay', 0.2))
   .room(flag('drum-room', 0.3))
-  .gain(flag('drum-gain', 1))
   .toggle('drums-enabled', true)
   ._scope()
 ```
 
 ---
 
-## 8. LaunchDarkly Flag Setup
+## 10. LaunchDarkly Flag Setup
 
 ### Recommended Flags to Create
 
 | Flag Key | Type | Default | Purpose |
 |----------|------|---------|---------|
+| `scale` | String | `"<g:minor>"` | Musical scale (supports mini-notation) |
 | `melodySpeed` | JSON | `[16, 4]` | Melody note density (array for polyphonic timing) |
-| `melody-lpf` | Number | `4000` | Melody filter cutoff |
-| `melody-gain` | Number | `1` | Melody volume |
+| `melodyLpf` | Number | `4000` | Melody filter cutoff |
+| `melodyGain` | Number | `1` | Melody volume |
+| `melody-enabled` | Boolean | `true` | Enable/disable melody |
+| `leadSynthSettings` | JSON | `{"sound": "supersaw"}` | Lead synth configuration |
+| `lead-enabled` | Boolean | `true` | Enable/disable lead synth |
 | `bass-transpose` | Number | `-12` | Bass octave shift |
-| `bass-gain` | Number | `1` | Bass volume |
-| `drum-bank` | String | `"RolandTR909"` | Drum machine bank |
+| `bass-sound-settings` | JSON | `{"sound": "gm_synth_bass_2", "lpf": 1800}` | Bass sound configuration |
+| `bass-enabled` | Boolean | `true` | Enable/disable bass |
+| `drum-kit-settings` | JSON | `{"bank": "RolandTR808"}` | Drum kit configuration |
 | `drum-delay` | Number | `0.2` | Drum delay amount |
 | `drum-room` | Number | `0.3` | Drum reverb amount |
-| `drum-gain` | Number | `1` | Drum volume |
+| `drums-enabled` | Boolean | `true` | Enable/disable drums |
 
 ### Example Variations in LaunchDarkly
+
+**scale (with mini-notation):**
+- Single scale: `"g:minor"`
+- Cycling scales: `"<g:minor eb:major bb:major d:major>"`
 
 **melodySpeed (with polySpeed):**
 - Polyphonic Fast: `[16, 4]` (fast arpeggios + slow melody layered)
@@ -332,19 +469,18 @@ $: s("bd!4, [- sd - sd], [hh*8]")
 - Polyphonic Moderate: `[8, 2]` (moderate + sparse layered)
 - Slow: `[4]` (4 notes per cycle)
 
-**drum-delay:**
-- Variation 1: `0` (dry)
-- Variation 2: `0.2` (subtle)
-- Variation 3: `0.5` (heavy)
+**drum-kit-settings:**
+- TR-808: `{"bank": "RolandTR808", "gain": 1}`
+- TR-909: `{"bank": "RolandTR909", "gain": 1.2}`
+- With effects: `{"bank": "RolandTR808", "delay": 0.3, "room": 0.4}`
 
-**drum-room:**
-- Variation 1: `0` (dry)
-- Variation 2: `0.3` (small room)
-- Variation 3: `0.7` (large hall)
+**leadSynthSettings:**
+- Supersaw: `{"sound": "supersaw", "gain": 0.8}`
+- Filtered saw: `{"sound": "sawtooth", "lpf": 2000, "lpq": 5}`
 
 ---
 
-## 8. Available Strudel Parameters
+## 11. Available Strudel Parameters
 
 These are common parameters you can control with `flag()`:
 
@@ -374,11 +510,24 @@ These are common parameters you can control with `flag()`:
 
 ---
 
-## 9. Benefits of Using `flag()` Directly
+## 12. Custom Pattern Methods Summary
 
-1. **No custom code required** - Works with existing Strudel methods
-2. **Reactive updates** - Changes in LaunchDarkly apply immediately
-3. **Composable** - Can be used anywhere a pattern/signal is accepted
-4. **Simple** - One function to learn, works everywhere
+These are the custom methods added by the LaunchDarkly integration:
 
-The `flag()` function is all you need to integrate LaunchDarkly with Strudel.
+| Method | Purpose | Flag Type |
+|--------|---------|-----------|
+| `.polySpeed(flagKey, default)` | Polyphonic speed control (like `*[a,b]`) | Number or Array |
+| `.drumKit(flagKey, default)` | Combined drum bank + effects | JSON Object |
+| `.bassSound(flagKey, default)` | Bass synth configuration | JSON Object |
+| `.leadSound(flagKey, default)` | Lead synth configuration | JSON Object |
+| `.toggle(flagKey, default)` | Enable/disable pattern | Boolean |
+
+---
+
+## 13. Benefits of This Integration
+
+1. **Reactive updates** - Changes in LaunchDarkly apply immediately without restarting
+2. **Composable** - `flag()` works anywhere a pattern is accepted
+3. **Mini-notation support** - Flag values can contain Strudel mini-notation
+4. **Combined settings** - Methods like `.drumKit()` and `.leadSound()` bundle related settings
+5. **Toggle control** - Easily enable/disable entire voices for A/B testing
