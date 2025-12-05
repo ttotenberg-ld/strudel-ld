@@ -8,19 +8,6 @@
   --lineHighlight: #00000050;
   --gutterBackground: transparent;
   --gutterForeground: #8a919966;
-  --visualization-height: 150px;
-}
-
-/* Inline visualization canvas at the top of the code */
-.inline-visualization-canvas {
-  width: 100%;
-  height: var(--visualization-height);
-  min-height: var(--visualization-height);
-  max-height: var(--visualization-height);
-  pointer-events: none;
-  background: var(--background);
-  border-bottom: 1px solid var(--lineHighlight);
-  flex-shrink: 0;
 }
 
 .darken::before {
