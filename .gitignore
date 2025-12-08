@@ -162,6 +162,22 @@ pnpm-debug.log*
 .env.local
 .env.*.local
 
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
 # Editor directories
 *.swp
 *.swo

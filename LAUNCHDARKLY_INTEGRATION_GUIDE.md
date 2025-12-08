@@ -38,24 +38,24 @@ setcpm(100/4)
 $: n("<0 2 0 3 4 0 9 8>")
   .polySpeed('melodySpeed', 16)
   .scale(flag('scale', '<g:minor>'))
-  .toggle('melody-enabled', true)
+  .toggle('melodyEnabled', true)
   ._punchcard()
 
 $: n("<0 2 0 3 4>*16")
   .scale(flag('scale', '<g:minor>'))
   .leadSound('leadSynthSettings', { sound: 'supersaw' })
-  .toggle('lead-enabled', true)
+  .toggle('leadEnabled', true)
   ._punchcard()
 
 $: n("<0@2 4@2>*8")
   .scale(flag('scale', '<g:minor>'))
   .trans(-12)
-  .toggle('bass-enabled', true)
+  .toggle('bassEnabled', true)
   ._punchcard()
 
 $: s("bd!4, [- sd - sd], [hh*8]")
-  .drumKit('drum-kit-settings', { bank: 'RolandTR808' })
-  .toggle('drums-enabled', true)
+  .drumKit('drumKitSettings', { bank: 'RolandTR808' })
+  .toggle('drumsEnabled', true)
   ._scope()
 ```
 
@@ -119,9 +119,9 @@ Dynamically adjust drum effects like delay and reverb.
 ### Flags
 | Flag Key | Type | Purpose |
 |----------|------|---------|
-| `drum-delay` | Number | Delay wet amount (0-1) |
-| `drum-room` | Number | Reverb wet amount (0-1) |
-| `drum-gain` | Number | Volume multiplier |
+| `drumDelay` | Number | Delay wet amount (0-1) |
+| `drumRoom` | Number | Reverb wet amount (0-1) |
+| `drumGain` | Number | Volume multiplier |
 
 ### Usage
 
@@ -130,9 +130,9 @@ Use `flag()` directly with Strudel's effect methods:
 ```javascript
 $: s("bd!4, [- sd - sd], [hh*8]")
   .bank("RolandTR909")
-  .delay(flag('drum-delay', 0.2))
-  .room(flag('drum-room', 0.3))
-  .gain(flag('drum-gain', 1))
+  .delay(flag('drumDelay', 0.2))
+  .room(flag('drumRoom', 0.3))
+  .gain(flag('drumGain', 1))
   ._scope()
 ```
 
@@ -143,12 +143,12 @@ You can control additional effect parameters the same way:
 ```javascript
 $: s("bd!4, [- sd - sd], [hh*8]")
   .bank("RolandTR909")
-  .delay(flag('drum-delay', 0.2))
-  .delaytime(flag('drum-delaytime', 0.125))
-  .delayfeedback(flag('drum-feedback', 0.3))
-  .room(flag('drum-room', 0.3))
-  .roomsize(flag('drum-roomsize', 2))
-  .gain(flag('drum-gain', 1))
+  .delay(flag('drumDelay', 0.2))
+  .delaytime(flag('drumDelaytime', 0.125))
+  .delayfeedback(flag('drumFeedback', 0.3))
+  .room(flag('drumRoom', 0.3))
+  .roomsize(flag('drumRoomsize', 2))
+  .gain(flag('drumGain', 1))
   ._scope()
 ```
 
@@ -159,7 +159,7 @@ $: s("bd!4, [- sd - sd], [hh*8]")
 ### Goal
 Dynamically switch between different drum machine banks and apply combined settings.
 
-### Flag: `drum-kit-settings`
+### Flag: `drumKitSettings`
 **Type:** JSON Object
 
 **Example Value:**
@@ -185,7 +185,7 @@ Dynamically switch between different drum machine banks and apply combined setti
 
 ```javascript
 $: s("bd!4, [- sd - sd], [hh*8]")
-  .drumKit('drum-kit-settings', { bank: 'RolandTR808', gain: 1 })
+  .drumKit('drumKitSettings', { bank: 'RolandTR808', gain: 1 })
   ._scope()
 ```
 
@@ -195,9 +195,9 @@ For simpler control of just the drum bank:
 
 ```javascript
 $: s("bd!4, [- sd - sd], [hh*8]")
-  .bank(flag('drum-bank', 'RolandTR909'))
-  .delay(flag('drum-delay', 0.2))
-  .room(flag('drum-room', 0.3))
+  .bank(flag('drumBank', 'RolandTR909'))
+  .delay(flag('drumDelay', 0.2))
+  .room(flag('drumRoom', 0.3))
   ._scope()
 ```
 
@@ -208,7 +208,7 @@ $: s("bd!4, [- sd - sd], [hh*8]")
 ### Goal
 Dynamically control bass synth settings including sound source, filter, and gain.
 
-### Flag: `bass-sound-settings`
+### Flag: `bassSoundSettings`
 **Type:** JSON Object
 
 **Example Value:**
@@ -232,7 +232,7 @@ Dynamically control bass synth settings including sound source, filter, and gain
 
 ```javascript
 $: note("e2 f2 g2 a2")
-  .bassSound('bass-sound-settings', { sound: 'gm_synth_bass_2', lpf: 1800, gain: 1 })
+  .bassSound('bassSoundSettings', { sound: 'gm_synth_bass_2', lpf: 1800, gain: 1 })
   ._punchcard()
 ```
 
@@ -299,7 +299,7 @@ The `.leadSound()` method:
 ### Goal
 Dynamically transpose bass or melody lines.
 
-### Flag: `bass-transpose`
+### Flag: `bassTranspose`
 **Type:** Number (semitones)
 
 ### Usage
@@ -307,7 +307,7 @@ Dynamically transpose bass or melody lines.
 ```javascript
 $: n("<0@2 4@2>*8")
   .scale("<g:minor eb:major bb:major d:major>")
-  .trans(flag('bass-transpose', -12))
+  .trans(flag('bassTranspose', -12))
   ._punchcard()
 ```
 
@@ -321,18 +321,18 @@ Dynamically control low-pass and high-pass filters.
 ### Flags
 | Flag Key | Type | Purpose |
 |----------|------|---------|
-| `lpf-cutoff` | Number | Low-pass filter frequency (Hz) |
-| `hpf-cutoff` | Number | High-pass filter frequency (Hz) |
-| `filter-resonance` | Number | Filter resonance/Q |
+| `lpfCutoff` | Number | Low-pass filter frequency (Hz) |
+| `hpfCutoff` | Number | High-pass filter frequency (Hz) |
+| `filterResonance` | Number | Filter resonance/Q |
 
 ### Usage
 
 ```javascript
 $: n("<0 2 0 4 9 7>")
-  .fast(flag('melody-speed', 16))
+  .fast(flag('melodySpeed', 16))
   .scale("<g:minor eb:major bb:major d:major>")
-  .lpf(flag('lpf-cutoff', 2000))
-  .lpq(flag('filter-resonance', 5))
+  .lpf(flag('lpfCutoff', 2000))
+  .lpq(flag('filterResonance', 5))
   ._punchcard()
 ```
 
@@ -346,10 +346,10 @@ Dynamically enable or disable entire voices (drums, melody, bass, etc.) using bo
 ### Flags
 | Flag Key | Type | Purpose |
 |----------|------|---------|
-| `drums-enabled` | Boolean | Enable/disable drum track |
-| `melody-enabled` | Boolean | Enable/disable melody |
-| `bass-enabled` | Boolean | Enable/disable bass line |
-| `lead-enabled` | Boolean | Enable/disable lead synth |
+| `drumsEnabled` | Boolean | Enable/disable drum track |
+| `melodyEnabled` | Boolean | Enable/disable melody |
+| `bassEnabled` | Boolean | Enable/disable bass line |
+| `leadEnabled` | Boolean | Enable/disable lead synth |
 
 ### Usage
 
@@ -358,22 +358,22 @@ Use `.toggle()` at the end of any pattern chain to conditionally enable/disable 
 ```javascript
 // Drums - can be toggled on/off
 $: s("bd!4, [- sd - sd], [hh*8]")
-  .drumKit('drum-kit-settings', { bank: 'RolandTR808' })
-  .toggle('drums-enabled', true)
+  .drumKit('drumKitSettings', { bank: 'RolandTR808' })
+  .toggle('drumsEnabled', true)
   ._scope()
 
 // Melody - can be toggled on/off
 $: n("<0 2 0 3 4 0 9 8>")
   .polySpeed('melodySpeed', 16)
   .scale(flag('scale', '<g:minor>'))
-  .toggle('melody-enabled', true)
+  .toggle('melodyEnabled', true)
   ._punchcard()
 
 // Bass - can be toggled on/off
 $: n("<0@2 4@2>*8")
   .scale(flag('scale', '<g:minor>'))
   .trans(-12)
-  .toggle('bass-enabled', true)
+  .toggle('bassEnabled', true)
   ._punchcard()
 ```
 
@@ -387,7 +387,7 @@ $: n("<0@2 4@2>*8")
 ### LaunchDarkly Flag Setup
 
 Create boolean flags in LaunchDarkly:
-- **Flag key:** `drums-enabled`
+- **Flag key:** `drumsEnabled`
 - **Flag type:** Boolean
 - **Variations:** `true` (on), `false` (off)
 
@@ -406,30 +406,30 @@ $: n("<0 2 0 3 4 0 9 8>")
   .scale(flag('scale', '<g:minor>'))
   .lpf(flag('melodyLpf', 4000))
   .gain(flag('melodyGain', 1))
-  .toggle('melody-enabled', true)
+  .toggle('melodyEnabled', true)
   ._punchcard()
 
 // Lead synth with sound settings and toggle
 $: n("<0 2 0 3 4>*16")
   .scale(flag('scale', '<g:minor>'))
   .leadSound('leadSynthSettings', { sound: 'supersaw' })
-  .toggle('lead-enabled', true)
+  .toggle('leadEnabled', true)
   ._punchcard()
 
 // Bass with dynamic transpose and toggle
 $: n("<0@2 4@2>*8")
   .scale(flag('scale', '<g:minor>'))
-  .trans(flag('bass-transpose', -12))
-  .bassSound('bass-sound-settings', { sound: 'gm_synth_bass_2', lpf: 1800 })
-  .toggle('bass-enabled', true)
+  .trans(flag('bassTranspose', -12))
+  .bassSound('bassSoundSettings', { sound: 'gm_synth_bass_2', lpf: 1800 })
+  .toggle('bassEnabled', true)
   ._punchcard()
 
 // Drums with kit settings and toggle
 $: s("bd!4, [- sd - sd], [hh*8]")
-  .drumKit('drum-kit-settings', { bank: 'RolandTR808' })
-  .delay(flag('drum-delay', 0.2))
-  .room(flag('drum-room', 0.3))
-  .toggle('drums-enabled', true)
+  .drumKit('drumKitSettings', { bank: 'RolandTR808' })
+  .delay(flag('drumDelay', 0.2))
+  .room(flag('drumRoom', 0.3))
+  .toggle('drumsEnabled', true)
   ._scope()
 ```
 
@@ -445,16 +445,16 @@ $: s("bd!4, [- sd - sd], [hh*8]")
 | `melodySpeed` | JSON | `[16, 4]` | Melody note density (array for polyphonic timing) |
 | `melodyLpf` | Number | `4000` | Melody filter cutoff |
 | `melodyGain` | Number | `1` | Melody volume |
-| `melody-enabled` | Boolean | `true` | Enable/disable melody |
+| `melodyEnabled` | Boolean | `true` | Enable/disable melody |
 | `leadSynthSettings` | JSON | `{"sound": "supersaw"}` | Lead synth configuration |
-| `lead-enabled` | Boolean | `true` | Enable/disable lead synth |
-| `bass-transpose` | Number | `-12` | Bass octave shift |
-| `bass-sound-settings` | JSON | `{"sound": "gm_synth_bass_2", "lpf": 1800}` | Bass sound configuration |
-| `bass-enabled` | Boolean | `true` | Enable/disable bass |
-| `drum-kit-settings` | JSON | `{"bank": "RolandTR808"}` | Drum kit configuration |
-| `drum-delay` | Number | `0.2` | Drum delay amount |
-| `drum-room` | Number | `0.3` | Drum reverb amount |
-| `drums-enabled` | Boolean | `true` | Enable/disable drums |
+| `leadEnabled` | Boolean | `true` | Enable/disable lead synth |
+| `bassTranspose` | Number | `-12` | Bass octave shift |
+| `bassSoundSettings` | JSON | `{"sound": "gm_synth_bass_2", "lpf": 1800}` | Bass sound configuration |
+| `bassEnabled` | Boolean | `true` | Enable/disable bass |
+| `drumKitSettings` | JSON | `{"bank": "RolandTR808"}` | Drum kit configuration |
+| `drumDelay` | Number | `0.2` | Drum delay amount |
+| `drumRoom` | Number | `0.3` | Drum reverb amount |
+| `drumsEnabled` | Boolean | `true` | Enable/disable drums |
 
 ### Example Variations in LaunchDarkly
 
@@ -469,7 +469,7 @@ $: s("bd!4, [- sd - sd], [hh*8]")
 - Polyphonic Moderate: `[8, 2]` (moderate + sparse layered)
 - Slow: `[4]` (4 notes per cycle)
 
-**drum-kit-settings:**
+**drumKitSettings:**
 - TR-808: `{"bank": "RolandTR808", "gain": 1}`
 - TR-909: `{"bank": "RolandTR909", "gain": 1.2}`
 - With effects: `{"bank": "RolandTR808", "delay": 0.3, "room": 0.4}`
@@ -531,3 +531,260 @@ These are the custom methods added by the LaunchDarkly integration:
 3. **Mini-notation support** - Flag values can contain Strudel mini-notation
 4. **Combined settings** - Methods like `.drumKit()` and `.leadSound()` bundle related settings
 5. **Toggle control** - Easily enable/disable entire voices for A/B testing
+
+---
+
+## 14. Potential Additional Integrations
+
+The following Strudel features are **not yet integrated** with LaunchDarkly but represent opportunities for future development:
+
+### Global Tempo & Timing Control
+
+| Feature | Description | Potential Flag Type |
+|---------|-------------|---------------------|
+| `setcpm()` / `setCps()` | Global tempo control (cycles per minute / cycles per second) | Number |
+| `nudge()` | Fine-tune timing offset in seconds | Number |
+| `swing()` | Apply swing feel to patterns | Number (0-1) |
+
+**Example Implementation:**
+```javascript
+// Could create a .tempo() method that reads BPM from a flag
+setcpm(flag('global-bpm', 100) / 4)
+```
+
+### Advanced Audio Effects
+
+| Effect | Description | Potential Flag Type |
+|--------|-------------|---------------------|
+| `phaser` / `phaserdepth` | Phaser modulation speed and depth | Number |
+| `tremolo` | Amplitude modulation | Number |
+| `crush` | Bit crusher effect | Number (1-16 bits) |
+| `distort` | Distortion amount | Number |
+| `coarse` | Sample rate reduction | Number |
+| `vowel` | Vowel formant filter | String ("a", "e", "i", "o", "u") |
+| `shape` | Waveshaping distortion | Number |
+
+**Example Usage:**
+```javascript
+$: note("c3 e3 g3")
+  .s("sawtooth")
+  .phaser(flag('phaser-speed', 0.5))
+  .phaserdepth(flag('phaser-depth', 0.5))
+```
+
+### MIDI Output Control
+
+| Feature | Description | Potential Flag Type |
+|---------|-------------|---------------------|
+| `midiport` | Select MIDI output device | String |
+| `midichan` | MIDI channel selection | Number (1-16) |
+| `velocity` | Note velocity | Number (0-1) |
+| `ccn` / `ccv` | MIDI CC controller and value | Number |
+| `progNum` | MIDI program change | Number (0-127) |
+| `midibend` | Pitch bend | Number (-1 to 1) |
+
+**Example Usage:**
+```javascript
+$: note("c4 e4 g4")
+  .midi(flag('midi-device', 'IAC Driver'))
+  .midichan(flag('midi-channel', 1))
+  .velocity(flag('midi-velocity', 0.8))
+```
+
+### OSC Output
+
+| Feature | Description | Potential Flag Type |
+|---------|-------------|---------------------|
+| `osc` | Send events via OSC (e.g., to SuperCollider/SuperDirt) | Boolean |
+| OSC port/host | Configure OSC destination | String/Number |
+
+**Example Usage:**
+```javascript
+// Toggle OSC output for integration with SuperDirt
+$: s("bd sd")
+  .toggle('use-osc', false)
+  .osc()
+```
+
+### Visualization Control
+
+| Feature | Description | Potential Flag Type |
+|---------|-------------|---------------------|
+| `_pianoroll()` | Piano roll visualization settings (cycles, playhead position) | JSON Object |
+| `_spiral()` | Spiral visualization | JSON Object |
+| `_scope()` | Oscilloscope display | JSON Object |
+| `color` | Visualization color | String (CSS color) |
+| Hydra integration | Enable/configure Hydra visual effects | Boolean/JSON |
+
+**Example Implementation:**
+```javascript
+// A .visualizer() method that switches between display modes
+$: n("0 2 4")
+  .scale("C:major")
+  .visualizer('viz-settings', { type: 'pianoroll', cycles: 4 })
+```
+
+### Chord & Voicing Control
+
+| Feature | Description | Potential Flag Type |
+|---------|-------------|---------------------|
+| `voicing()` | Chord voicing style | String ("lefthand", "triads", "guidetones") |
+| `voicingRange` | Note range for voicings | Array [low, high] |
+| `chord()` | Chord type/quality | String |
+| `rootNote` | Anchor for voicings | String (note name) |
+
+**Example Usage:**
+```javascript
+$: chord(flag('chord-progression', '<C^7 Am7 Dm7 G7>'))
+  .voicing(flag('voicing-style', 'lefthand'))
+```
+
+### Sample & Soundfont Selection
+
+| Feature | Description | Potential Flag Type |
+|---------|-------------|---------------------|
+| `samples()` URL | Dynamically load sample packs | String (URL) |
+| GM Instrument selection | Select General MIDI instruments | String or Number |
+| `n` sample index | Select specific sample from bank | Number |
+| `begin` / `end` | Sample start/end points | Number (0-1) |
+| `cut` | Cut group for sample choking | Number |
+
+**Example Implementation:**
+```javascript
+// A .samplePack() method for dynamically loading samples
+$: s("bd sd hh")
+  .samplePack('sample-source', 'github:tidalcycles/dirt-samples')
+```
+
+### Pattern Transformation Methods
+
+| Feature | Description | Potential Flag Type |
+|---------|-------------|---------------------|
+| `jux(fn)` | Apply function to right channel | Function/Boolean |
+| `rev()` | Reverse pattern | Boolean |
+| `palindrome()` | Play forward then backward | Boolean |
+| `every(n, fn)` | Apply function every N cycles | JSON {n, fn} |
+| `sometimes(fn)` | Randomly apply function | Number (probability) |
+| `degradeBy(prob)` | Randomly drop events | Number (0-1) |
+| `euclid(k, n)` | Euclidean rhythm generator | Array [pulses, steps] |
+
+**Example Usage:**
+```javascript
+$: s("bd sd cp sd")
+  .jux(rev)
+  .degradeBy(flag('chaos-amount', 0))
+```
+
+### Envelope (ADSR) Control
+
+| Feature | Description | Potential Flag Type |
+|---------|-------------|---------------------|
+| `attack` | Attack time (seconds) | Number |
+| `decay` | Decay time (seconds) | Number |
+| `sustain` | Sustain level (0-1) | Number |
+| `release` | Release time (seconds) | Number |
+
+**Example Implementation:**
+```javascript
+// An .envelope() method bundling ADSR settings
+$: note("c3 e3 g3")
+  .s("sawtooth")
+  .envelope('pad-envelope', { attack: 0.1, decay: 0.2, sustain: 0.7, release: 0.5 })
+```
+
+### Spatial Audio
+
+| Feature | Description | Potential Flag Type |
+|---------|-------------|---------------------|
+| `pan` | Stereo panning | Number (-1 to 1) |
+| `orbit` | Bus/effects send routing | Number |
+| `channels` | Output channel routing | String ("1:2") |
+
+**Example Usage:**
+```javascript
+$: s("hh*8")
+  .pan(flag('hh-pan', sine.slow(2)))  // Supports pattern values!
+```
+
+### Dynamic Pattern Injection
+
+| Feature | Description | Potential Flag Type |
+|---------|-------------|---------------------|
+| Full pattern string | Inject entire mini-notation patterns | String |
+| Note sequence | Dynamic note patterns | String |
+| Rhythm pattern | Dynamic rhythm patterns | String |
+
+**Example Implementation:**
+```javascript
+// A .pattern() method that parses flag as complete mini-notation
+$: pattern(flag('user-pattern', 'bd sd [~ bd] sd'))
+  .bank("RolandTR808")
+```
+
+### Probabilistic Control
+
+| Feature | Description | Potential Flag Type |
+|---------|-------------|---------------------|
+| `rand` seed | Set random seed for reproducibility | Number |
+| `probability` | Event probability | Number (0-1) |
+| `choose` weights | Weighted random selection | Array |
+
+**Example Usage:**
+```javascript
+$: s("bd sd? cp sd")  // ? means 50% probability
+  .sometimesBy(flag('glitch-probability', 0.1), crush(4))
+```
+
+---
+
+### Implementation Priority Suggestions
+
+**High Value, Lower Complexity:**
+1. Global tempo control (`setcpm` via flag)
+2. Additional effect bundles (phaser, distortion packs)
+3. MIDI device/channel selection
+4. Envelope bundles (ADSR as JSON object)
+
+**High Value, Higher Complexity:**
+5. Dynamic pattern injection (full mini-notation from flags)
+6. Visualization mode switching
+7. Voicing/chord control
+8. Sample pack hot-swapping
+
+**Niche but Powerful:**
+9. OSC output toggle for SuperDirt users
+10. Euclidean rhythm parameters
+11. Probabilistic/chaos controls
+12. Hydra visual integration
+
+---
+
+### Notes for Implementation
+
+When implementing additional integrations, follow these patterns from the existing code:
+
+1. **For simple numeric/string values:** Use `flag()` directly with existing Strudel methods
+   ```javascript
+   .pan(flag('pan-position', 0))
+   ```
+
+2. **For bundled settings:** Create new Pattern prototype methods (like `.drumKit()`)
+   ```javascript
+   Pattern.prototype.newMethod = function(flagKey, defaultValue) {
+     return this.withHap((hap) => {
+       const flagValue = flags[flagKey] ?? defaultValue;
+       // Apply transformations...
+     });
+   };
+   ```
+
+3. **For conditional logic:** Follow the `.toggle()` pattern
+   ```javascript
+   return new Pattern((state) => {
+     const enabled = flags[flagKey] ?? defaultValue;
+     if (enabled) return self.query(state);
+     return [];
+   });
+   ```
+
+4. **For pattern-level changes:** Follow the `.polySpeed()` pattern using `new Pattern()`

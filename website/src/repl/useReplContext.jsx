@@ -150,29 +150,29 @@ export function useReplContext() {
       } else {
         /* const { code: randomTune, name } = await getRandomTune();
         code = randomTune; */
-        code = `setcpm(100/4)
+        code = `setcpm(110/4)
 
 $: n("<0 2 0 3 4 0 9 8>")
   .polySpeed('melodySpeed', 16)
   .scale(flag('scale', '<g:minor>'))
-  .toggle('melody-enabled', true)
+  .toggle('melodyEnabled', true)
   ._punchcard()
 
 $: n("<0 2 0 3 4>*16")
   .scale(flag('scale', '<g:minor>'))
   .leadSound('leadSynthSettings', { sound: 'supersaw' })
-  .toggle('lead-enabled', true)
+  .toggle('leadEnabled', true)
   ._punchcard()
 
 $: n("<0@2 4@2>*8")
   .scale(flag('scale', '<g:minor>'))
   .trans(-12)
-  .toggle('bass-enabled', true)
+  .toggle('bassEnabled', true)
   ._punchcard()
 
 $: s("bd!4, [- sd - sd], [hh*8]")
-  .drumKit('drum-kit-settings', { bank: 'RolandTR808' })
-  .toggle('drums-enabled', true)
+  .drumKit('drumKitSettings', { bank: 'RolandTR808' })
+  .toggle('drumsEnabled', true)
   ._scope()
 
 `;
